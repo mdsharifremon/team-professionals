@@ -14,6 +14,9 @@ final class Plugin
 		add_action('add_meta_boxes', [MetaBox::class, 'register_metabox']);
 		add_action('save_post_' . PostTypes::CPT, [MetaBox::class, 'save_metabox']);
 
+		// Admin: Shortcode Builder submenu (under Professionals)
+		add_action('admin_menu', [ShortcodeBuilder::class, 'register_menu']);
+
 		// Assets
 		add_action('wp_enqueue_scripts', [Assets::class, 'maybe_enqueue_front']);
 		add_action('admin_enqueue_scripts', [Assets::class, 'maybe_enqueue_admin']);

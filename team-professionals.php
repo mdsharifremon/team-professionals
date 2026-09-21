@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Team Professionals
+ * Plugin Name: Team Directory – Staff & Department Showcase
  * Description: A lightweight, theme-agnostic team showcase plugin with department filtering and optional AJAX modal support.
- * Version: 1.0.0
+ * Version: 1.0.1
  * Author: Md Sharif Uddin
  * Author URI: https://www.convylab.com/
  * Requires at least: 6.2
@@ -16,7 +16,7 @@
 
 defined('ABSPATH') || exit;
 
-define('TP_PROFESSIONALS_VERSION', '1.0.0');
+define('TP_PROFESSIONALS_VERSION', '1.0.1');
 define('TP_PROFESSIONALS_FILE', __FILE__);
 define('TP_PROFESSIONALS_DIR', plugin_dir_path(__FILE__));
 define('TP_PROFESSIONALS_URL', plugin_dir_url(__FILE__));
@@ -29,6 +29,7 @@ require_once TP_PROFESSIONALS_DIR . 'includes/Views.php';
 require_once TP_PROFESSIONALS_DIR . 'includes/Shortcode.php';
 // require_once TP_PROFESSIONALS_DIR . 'includes/TaxonomyColumns.php';
 require_once TP_PROFESSIONALS_DIR . 'includes/Ajax.php';
+require_once TP_PROFESSIONALS_DIR . 'includes/ShortcodeBuilder.php';
 
 use TeamProfessionals\Plugin;
 

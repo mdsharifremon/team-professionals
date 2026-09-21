@@ -1,10 +1,10 @@
-=== Team Professionals ===
+=== Team Directory – Staff & Department Showcase ===
 Contributors: Sharif
-Tags: team, professionals, staff, members, directory, ajax, modal
+Tags: team, staff, directory, employee, department
 Requires at least: 6.2
 Tested up to: 6.5
 Requires PHP: 8.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Author: Sharif 
@@ -14,7 +14,7 @@ A lightweight, theme-agnostic team showcase plugin with department filtering and
 
 == Description ==
 
-Team Professionals allows you to create and manage professional team members using a custom post type and display them anywhere using a shortcode.
+Team Directory allows you to create and manage staff or team member profiles using a custom post type, organized by department, and display them anywhere using a shortcode.
 
 Built with performance, security, and extensibility in mind.
 
@@ -36,7 +36,7 @@ Core features:
 
 1. Upload the plugin folder to `/wp-content/plugins/`
 2. Activate the plugin through the “Plugins” screen in WordPress
-3. Add professionals under "Team Professionals"
+3. Add team members under "Professionals" in the WordPress admin menu
 4. Create departments under "Departments"
 5. Use the shortcode in any page or builder module
 
@@ -98,7 +98,10 @@ Show all professionals:
 Yes. The plugin is builder-agnostic and works inside any text, code, or shortcode module.
 
 = Does it load CSS and JS on every page? =
-No. Assets are only loaded when the shortcode is detected or rendered.
+The stylesheet loads on every front-end page (it's a few KB, and this guarantees your layout is never unstyled — see "Why does CSS load on every page?" below). The JavaScript only loads on pages where the shortcode is actually detected or rendered.
+
+= Why does CSS load on every page but JS doesn't? =
+Browsers only get one chance to receive stylesheets in the page <head>. If we only added the CSS after detecting the shortcode inside the page content, that detection can happen too late for the stylesheet to still make it into the head — for example when the shortcode is used inside a widget, a non-singular template, or a page builder our detector doesn't recognize. JavaScript doesn't have this problem because it loads in the footer, so it can safely be added later, once we're sure it's needed.
 
 = Is the modal required? =
 No. You can disable it using modal="false".
@@ -107,6 +110,11 @@ No. You can disable it using modal="false".
 Yes. The plugin provides filters for query arguments and layout handling for future extensibility.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fix: front-end stylesheet could fail to load when the shortcode was used inside a widget, a non-singular template, or via the aw_professionals alias (CSS enqueued after wp_head no longer prints — now loaded unconditionally on the front end instead)
+* Fix: front-end and metabox scripts use jQuery without declaring it as a dependency; now explicitly declared
+* Added: Shortcode Builder screen (Professionals → Shortcode Builder) — pick department/layout/options, copy the generated shortcode
 
 = 1.0.0 =
 * Initial stable release
@@ -118,6 +126,9 @@ Yes. The plugin provides filters for query arguments and layout handling for fut
 * WordPress.org-ready architecture
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Fixes a CSS loading edge case and an undeclared jQuery dependency. Recommended for all sites.
 
 = 1.0.0 =
 Initial release.

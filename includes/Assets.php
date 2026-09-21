@@ -6,23 +6,43 @@ defined('ABSPATH') || exit;
 final class Assets
 {
 	/**
-	 * Best-effort early enqueue. Runs on wp_enqueue_scripts.
+	 * CSS is enqueued unconditionally on every front-end request.
+	 *
+	 * wp_enqueue_style() called AFTER wp_head() has already fired (e.g. from
+	 * inside a shortcode callback, which runs during the content loop) does
+	 * NOT get printed — WordPress only flushes the style queue once, on
+	 * wp_head. So unlike footer-loaded JS, CSS cannot rely on a late/fallback
+	 * enqueue call to guarantee it reaches the page. The file is ~8KB; that
+	 * cost is worth paying for correctness on every usage path (widgets,
+	 * archive/non-singular templates, the aw_professionals alias, any
+	 * builder our detection below doesn't recognize).
+	 *
+	 * JS stays conditionally loaded via the best-effort detector, because its
+	 * guaranteed fallback (force_enqueue_front(), called from
+	 * Shortcode::render()) genuinely works: scripts enqueued with
+	 * in_footer => true still print correctly even when queued mid-page,
+	 * since wp_footer hasn't fired yet at that point.
 	 */
 	public static function maybe_enqueue_front(): void
 	{
-		if (is_admin() || !is_singular()) {
+		if (is_admin()) {
 			return;
 		}
 
-		if (!self::current_request_likely_uses_tp_shortcode()) {
+		self::enqueue_style();
+
+		if (!is_singular()) {
 			return;
 		}
 
-		self::enqueue_front();
+		if (self::current_request_likely_uses_tp_shortcode()) {
+			self::enqueue_script();
+		}
 	}
 
 	/**
-	 * Guaranteed fallback. Call from Shortcode::render().
+	 * Guaranteed fallback for JS. Call from Shortcode::render().
+	 * (CSS is handled unconditionally above — see the note there.)
 	 */
 	public static function force_enqueue_front(): void
 	{
@@ -30,13 +50,10 @@ final class Assets
 			return;
 		}
 
-		self::enqueue_front();
+		self::enqueue_script();
 	}
 
-	/**
-	 * Single source of truth for enqueuing front assets.
-	 */
-	private static function enqueue_front(): void
+	private static function enqueue_style(): void
 	{
 		wp_enqueue_style(
 			'tp-professionals',
@@ -44,11 +61,14 @@ final class Assets
 			[],
 			TP_PROFESSIONALS_VERSION
 		);
+	}
 
+	private static function enqueue_script(): void
+	{
 		wp_enqueue_script(
 			'tp-professionals',
 			TP_PROFESSIONALS_URL . 'assets/js/team-professionals.js',
-			[], // keep empty unless you truly rely on jQuery
+			['jquery'], // the script itself is jQuery(function($){...}) — must declare it
 			TP_PROFESSIONALS_VERSION,
 			true
 		);
@@ -61,7 +81,9 @@ final class Assets
 
 	/**
 	 * Detect shortcode usage in a builder/theme-agnostic way (best effort).
-	 * This is not perfect; that's why we also have force_enqueue_front().
+	 * Only gates the JS (see maybe_enqueue_front() above for why CSS doesn't
+	 * use this). Checks both the current shortcode tag and the
+	 * aw_professionals backward-compat alias.
 	 */
 	private static function current_request_likely_uses_tp_shortcode(): bool
 	{
@@ -70,26 +92,32 @@ final class Assets
 			return false;
 		}
 
+		$tags = ['team_professionals', 'aw_professionals'];
+
 		// 1) Standard content (Classic/Gutenberg/Shortcode block)
-		if (!empty($post->post_content) && has_shortcode($post->post_content, 'team_professionals')) {
-			return true;
+		if (!empty($post->post_content)) {
+			foreach ($tags as $tag) {
+				if (has_shortcode($post->post_content, $tag)) {
+					return true;
+				}
+			}
 		}
 
 		// 2) Elementor stores layout/content in post meta (_elementor_data)
 		$elementor_data = get_post_meta($post->ID, '_elementor_data', true);
-		if (is_string($elementor_data) && $elementor_data !== '' && str_contains($elementor_data, 'team_professionals')) {
+		if (is_string($elementor_data) && $elementor_data !== '' && self::contains_any($elementor_data, $tags)) {
 			return true;
 		}
 
-		// 3) Divi often uses builder + stores layout in meta; we can only do a heuristic string check.
+		// 3) Divi often uses builder + stores layout in meta; heuristic string check.
 		// Depending on setup, content may live in _et_pb_layout or shortcodes inside content modules.
 		$divi_layout = get_post_meta($post->ID, '_et_pb_layout', true);
-		if (is_string($divi_layout) && $divi_layout !== '' && str_contains($divi_layout, 'team_professionals')) {
+		if (is_string($divi_layout) && $divi_layout !== '' && self::contains_any($divi_layout, $tags)) {
 			return true;
 		}
 
 		// 4) Theme Builder templates / other builders:
-		// Best-effort: check a few common meta keys if they exist and contain the tag.
+		// Best-effort: check a few common meta keys if they exist and contain a tag.
 		$common_meta_keys = [
 			'_et_builder_version',
 			'_et_pb_use_builder',
@@ -98,7 +126,18 @@ final class Assets
 
 		foreach ($common_meta_keys as $key) {
 			$val = get_post_meta($post->ID, $key, true);
-			if (is_string($val) && $val !== '' && str_contains($val, 'team_professionals')) {
+			if (is_string($val) && $val !== '' && self::contains_any($val, $tags)) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	private static function contains_any(string $haystack, array $needles): bool
+	{
+		foreach ($needles as $needle) {
+			if (str_contains($haystack, $needle)) {
 				return true;
 			}
 		}
@@ -109,7 +148,7 @@ final class Assets
 	/**
 	 * Admin assets:
 	 * - Metabox JS on tp_professional edit screens
-	 * - Shortcode copy JS on Departments list table
+	 * - Shortcode Builder JS on its own screen
 	 */
 	public static function maybe_enqueue_admin(string $hook): void
 	{
@@ -128,7 +167,7 @@ final class Assets
 			wp_enqueue_script(
 				'tp-professionals-admin',
 				TP_PROFESSIONALS_URL . 'assets/js/team-professionals-admin.js',
-				[],
+				['jquery'], // uses jQuery(function($){...}) + wp.media
 				TP_PROFESSIONALS_VERSION,
 				true
 			);
@@ -136,5 +175,17 @@ final class Assets
 			return;
 		}
 
+		// Shortcode Builder screen
+		if (ShortcodeBuilder::is_builder_screen($hook)) {
+			wp_enqueue_script(
+				'tp-professionals-shortcode-builder',
+				TP_PROFESSIONALS_URL . 'assets/js/team-professionals-shortcode-builder.js',
+				[], // vanilla JS, deliberately no jQuery dependency
+				TP_PROFESSIONALS_VERSION,
+				true
+			);
+
+			return;
+		}
 	}
 }
