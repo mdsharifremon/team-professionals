@@ -2,13 +2,13 @@
 Contributors: Sharif
 Tags: team, staff, directory, employee, department
 Requires at least: 6.2
-Tested up to: 6.5
-Requires PHP: 8.0
+Tested up to: 7.1
+Requires PHP: 8.4
 Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Author: Sharif 
-Author URI: https://convylab.com
+Author URI: https://sharifu.com
 
 A lightweight, theme-agnostic team showcase plugin with department filtering and optional AJAX modal support.
 
