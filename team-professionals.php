@@ -4,7 +4,7 @@
  * Description: A lightweight, theme-agnostic team showcase plugin with department filtering and optional AJAX modal support.
  * Version: 1.0.1
  * Author: Md Sharif Uddin
- * Author URI: https://www.convylab.com/
+ * Author URI: https://www.sharifu.com/
  * Requires at least: 6.2
  * Requires PHP: 8.0
  * License: GPLv2 or later
