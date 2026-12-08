@@ -48,4 +48,4 @@ See [readme.txt](./readme.txt) for full version history.
 
 ---
 
-Built by [Sharif](https://sharifu.com)
+Developed by [Md Sharif Uddin](https://sharifu.com) at [Convylab](https://convylab.com)

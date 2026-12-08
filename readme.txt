@@ -3,12 +3,10 @@ Contributors: Sharif
 Tags: team, staff, directory, employee, department
 Requires at least: 6.2
 Tested up to: 7.1
-Requires PHP: 8.4
-Stable tag: 1.0.1
+Requires PHP: 8.0
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Author: Sharif 
-Author URI: https://sharifu.com
 
 A lightweight, theme-agnostic team showcase plugin with department filtering and optional AJAX modal support.
 
@@ -111,6 +109,13 @@ Yes. The plugin provides filters for query arguments and layout handling for fut
 
 == Changelog ==
 
+= 1.0.2 =
+* Fix: profile popup could show "Could not load profile" on cached pages (removed the nonce check on this public, read-only request)
+* Fix: a failed profile request is no longer cached, so clicking again retries
+* Password-protected profiles are not returned to the popup
+* Updated plugin, author and developer details
+* Corrected the minimum PHP version in this readme to 8.0
+
 = 1.0.1 =
 * Fix: front-end stylesheet could fail to load when the shortcode was used inside a widget, a non-singular template, or via the aw_professionals alias (CSS enqueued after wp_head no longer prints — now loaded unconditionally on the front end instead)
 * Fix: front-end and metabox scripts use jQuery without declaring it as a dependency; now explicitly declared
@@ -126,6 +131,9 @@ Yes. The plugin provides filters for query arguments and layout handling for fut
 * WordPress.org-ready architecture
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Fixes the profile popup failing on cached pages. Recommended for all sites.
 
 = 1.0.1 =
 Fixes a CSS loading edge case and an undeclared jQuery dependency. Recommended for all sites.

@@ -75,7 +75,6 @@ final class Assets
 
 		wp_localize_script('tp-professionals', 'tpData', [
 			'ajaxurl' => admin_url('admin-ajax.php'),
-			'nonce'   => wp_create_nonce('tp_nonce'),
 		]);
 	}
 

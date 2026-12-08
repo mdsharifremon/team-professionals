@@ -7,12 +7,13 @@ final class Ajax
 {
 	public static function fetch_professional(): void
 	{
-		check_ajax_referer('tp_nonce', 'nonce');
-
-		$id = isset($_POST['id']) ? (int) $_POST['id'] : 0;
+		// No nonce check, on purpose: this is a public, read-only request. A page
+		// cache can serve a nonce that has already expired, which made the popup
+		// fail with a 403. Access is limited by the post checks below instead.
+		$id = isset($_POST['id']) ? (int) $_POST['id'] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Missing
 		$post = $id ? get_post($id) : null;
 
-		if (!$post || $post->post_type !== PostTypes::CPT || $post->post_status !== 'publish') {
+		if (!$post || $post->post_type !== PostTypes::CPT || $post->post_status !== 'publish' || post_password_required($post)) {
 			wp_send_json_error('Not found', 404);
 		}
 
