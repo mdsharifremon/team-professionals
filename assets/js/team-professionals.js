@@ -84,10 +84,17 @@ jQuery(function ($) {
       url: tpData.ajaxurl,
       type: "POST",
       dataType: "json",
-      data: { action: "tp_fetch_professional", nonce: tpData.nonce, id }
+      data: { action: "tp_fetch_professional", id }
     });
 
     cache.set(id, req);
+
+    // Keep successful responses only, so a failed request is retried next time.
+    req.then(
+      (res) => { if (!(res && res.success)) cache.delete(id); },
+      () => cache.delete(id)
+    );
+
     return req;
   }
 
